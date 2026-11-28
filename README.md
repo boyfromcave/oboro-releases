@@ -9,7 +9,8 @@ graphics card can:
 - or do both, proving first and mining in the card's idle time.
 
 **What 0.5.1 does.** Paid proving for a bundling node runs through `oboro work`, which proves on the
-processor in this release. The card modes (`auto`, `switch`, `prove`, `merge`, `mine`) and `oboro run`
+NVIDIA card when the package's card libraries and a card are present, and on the processor otherwise.
+The card modes (`auto`, `switch`, `prove`, `merge`, `mine`) and `oboro run`
 are throughput runs on the specification's vectors and on fixed Equihash test work: they measure a
 machine and its card, and they do not connect to a node or a pool.
 
@@ -56,7 +57,7 @@ anchor. After verifying, clear the download quarantine once: `xattr -d com.apple
 | Part | Recommended | Notes |
 |---|---|---|
 | Card | NVIDIA, 24 GB (RTX 3090 / 4090 class) | every mode; 16 GB cards switch or prove; 12 GB cards mine only. Compute capability 8.0 or newer (Ampere, Ada, Hopper) |
-| Driver | NVIDIA driver for CUDA 12.2 or newer | the CUDA runtime is inside the card libraries; the driver is not |
+| Driver | NVIDIA driver for CUDA 12.4 or newer (550 series or later) | the CUDA runtime is inside the card libraries; the driver is not |
 | Processor | x86_64 with AVX2 (Haswell or Zen 1 and newer); many cores, DDR5 | proving is partly host-bound and uses every core |
 | Memory | 32 GB or more | three proofs in flight hold about 17 GB |
 | Disk | 30 GB free | proving plans and keys (about 7 GB), built on first use |
@@ -83,7 +84,7 @@ specification's statement vectors in `vectors/` (read beside the program, or fro
 
 A Yugen bundling node (`yugen-bundler`) leases proving tasks over JSON-RPC (`getbundletemplate`) and
 takes one proof a call back (`submitbundlework`); each verified proof is paid to the payout script
-the miner registers. One oboro process proves one of the two proof systems, on the processor:
+the miner registers. One oboro process proves one of the two proof systems:
 
 ```
 # System A tasks (a_job)
@@ -103,6 +104,14 @@ the miner registers. One oboro process proves one of the two proof systems, on t
 | `--threads N` | host threads, 1 to 3 (default 2) |
 | `--b-plan DIR` | where System B's proving plan is kept; built on first use (several GB) |
 | `--leaf-publics task\|task,vectors` | where a leaf's public input comes from: the task only, or the task and then the statement vectors (default) |
+| `--lib-dir DIR` | the card libraries; default `lib_dir` of `oboro.toml`, else `lib/` beside the program |
+| `--cpu` | prove on the processor even when a card is present |
+
+**The card.** `oboro work` uses the card when it finds the card libraries and the NVIDIA driver reports a
+card. Its first line says which: `work card=gpu devices=1 systems=a,b …`, or `work card=none reason=…`
+(no libraries, no card, or `--cpu`), in which case the processor proves. A proof made on the card is
+byte for byte the proof the processor makes; only the time differs. The Linux package's `lib/` holds the
+libraries, so running the program from the unpacked directory needs no option.
 
 On exit, every lease not yet proven is handed back to the node, so another miner can take it.
 
