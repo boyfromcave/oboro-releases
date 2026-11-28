@@ -84,24 +84,32 @@ specification's statement vectors in `vectors/` (read beside the program, or fro
 
 A Yugen bundling node (`yugen-bundler`) leases proving tasks over JSON-RPC (`getbundletemplate`) and
 takes one proof a call back (`submitbundlework`); each verified proof is paid to the payout script
-the miner registers. One oboro process proves one of the two proof systems:
+the miner registers. One oboro process proves one of the two proof systems; run both, with the same
+payout and the same hand-off directory, and each passes the other the tasks of its system (the node
+leases a node's System A task and its System B Top task to one payout together):
 
 ```
 # System A tasks (a_job)
-./oboro work --node USER:PASSWORD@HOST:PORT --payout SCRIPT_HEX --system a --tasks 1000
+./oboro work --node USER:PASSWORD@HOST:PORT --payout SCRIPT_HEX --system a --tasks 0 --hand oboro-work/hand
 
 # System B tasks (b_internal and b_top), in a second process
-./oboro work --node USER:PASSWORD@HOST:PORT --payout SCRIPT_HEX --system b --tasks 1000 --b-plan oboro-work/b-plan
+./oboro work --node USER:PASSWORD@HOST:PORT --payout SCRIPT_HEX --system b --tasks 0 --hand oboro-work/hand --b-plan oboro-work/b-plan
 ```
+
+Each process opens its prover once and keeps it warm for every task (System B's plan, keys and card
+contexts are built at start, before the first task), proves up to `--jobs-in-flight` tasks at once and
+takes one more ahead (System A prepares it while the current proof runs).
 
 | Option | Meaning |
 |---|---|
 | `--node` | the bundling node's JSON-RPC address, with its RPC user and password |
 | `--payout` | the payout script, in hex, that the node pays verified proofs to |
 | `--system a\|b` | the proof system this process proves |
-| `--tasks N` | stop after N proofs (default 1) |
-| `--wait S` | give up after S seconds without a task (default 120) |
-| `--threads N` | host threads, 1 to 3 (default 2) |
+| `--tasks N` | stop after N accepted proofs; 0 runs until stopped (default 1) |
+| `--wait S` | with `--tasks N`, give up after S seconds without a task (default 120) |
+| `--hand DIR` | the directory the A and the B process of one payout pass each other's tasks through |
+| `--jobs-in-flight K` | proofs at once (default 2 for System B on the card, else 1) |
+| `--threads N` | host threads (default: the cores this process may use, from its affinity and its container's CPU quota, not every processor the host shows) |
 | `--b-plan DIR` | where System B's proving plan is kept; built on first use (several GB) |
 | `--leaf-publics task\|task,vectors` | where a leaf's public input comes from: the task only, or the task and then the statement vectors (default) |
 | `--lib-dir DIR` | the card libraries; default `lib_dir` of `oboro.toml`, else `lib/` beside the program |
@@ -111,7 +119,12 @@ the miner registers. One oboro process proves one of the two proof systems:
 card. Its first line says which: `work card=gpu devices=1 systems=a,b …`, or `work card=none reason=…`
 (no libraries, no card, or `--cpu`), in which case the processor proves. A proof made on the card is
 byte for byte the proof the processor makes; only the time differs. The Linux package's `lib/` holds the
-libraries, so running the program from the unpacked directory needs no option.
+libraries, so running the program from the unpacked directory needs no option. If a proof fails on the
+card, it is logged and made again on the processor, and the process keeps running; after two card failures
+in a row the process continues on the processor alone.
+
+System B kept warm needs host memory: on a host with less than 48 GB the processor path keeps less of it
+between tasks (`work b warm=` on the second line says which).
 
 On exit, every lease not yet proven is handed back to the node, so another miner can take it.
 
