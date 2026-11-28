@@ -1,0 +1,26 @@
+oboro binary licence
+
+Copyright (c) 2026 The Ycash developers. All rights reserved.
+
+1. Grant. You may download, install, run and copy the oboro programs and card libraries published as
+   release assets of this repository (the "Binaries"), for any purpose, including mining and proving
+   for pay, and you may redistribute them, provided that every copy is unmodified and is accompanied by
+   this licence and by THIRD-PARTY-NOTICES.md.
+
+2. No source, no modification. The Binaries are provided in binary form only. This licence grants no
+   right to the source code of oboro, and none is provided. You may not modify the Binaries or
+   distribute modified copies of them.
+
+3. Third-party components. The Binaries contain open-source components listed in
+   THIRD-PARTY-NOTICES.md. Each is governed by its own licence, and nothing in this licence limits the
+   rights that licence grants you in that component.
+
+4. No warranty. THE BINARIES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+   NONINFRINGEMENT.
+
+5. No liability. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+   CONNECTION WITH THE BINARIES OR THEIR USE, INCLUDING LOST REWARDS, FEES OR HARDWARE.
+
+6. Termination. These rights end automatically if you do not meet the conditions above.
